@@ -181,6 +181,20 @@ A tela de login usa o tema `fipid` (`infra/keycloak/themes/fipid/login`), que he
 - Comando: o padrão da imagem, `start --optimized`. **Sem** `--import-realm`: em produção o realm `fipid` já existe e é configurado pelo console.
 - Variáveis: as de banco (`KC_DB_URL`, `KC_DB_USERNAME`, `KC_DB_PASSWORD`), `KC_HOSTNAME=https://authfipid-unifip.fireuau.online`, e, atrás do proxy do Dokploy (que termina o HTTPS), `KC_PROXY_HEADERS=xforwarded` e `KC_HTTP_ENABLED=true`.
 - No realm `fipid`, escolha o tema em Realm settings → Themes → Login theme = `fipid` **e Email theme = `fipid`** (o `fipid-dev-realm.json` já traz os dois, mas o realm de produção é configurado à mão), e ligue a internacionalização com `pt-BR` padrão (Realm settings → Localization).
+- Realm settings → General: **Display name** = `FipID` e **HTML display name** = `<div class="kc-logo-text"><span>FipID</span></div>` (igual ao `displayNameHtml` do `fipid-dev-realm.json`). Sem isso, a tela de login fica sem logo.
+- **Política de senha e proteção contra força bruta iguais às do realm de dev**, porque os textos do login citam esses números. Em Authentication → Policies → Password policy: `length(12) and maxLength(128) and notUsername and notEmail and passwordHistory(3) and hashAlgorithm(argon2)`. Em Realm settings → Security defenses → Brute force detection: ligado, estratégia `MULTIPLE`, `failureFactor` 5, `waitIncrementSeconds` 60, `maxFailureWaitSeconds` 900, `minimumQuickLoginWaitSeconds` 60, `quickLoginCheckMilliSeconds` 1000, `maxDeltaTimeSeconds` 43200, sem bloqueio permanente. Se algum valor mudar, atualize também `messages/messages_pt_BR.properties`.
+
+### Trocar a imagem do Keycloak no Dokploy
+
+Hoje a produção usa a imagem oficial `quay.io/keycloak/keycloak:26.8.1` com Command `/opt/keycloak/bin/kc.sh` e Args `start`. Para usar a imagem do repositório (com o tema):
+
+1. **Backup antes de tudo.** No terminal do Postgres no Dokploy (ou `docker exec -it <container-postgres> sh`): `pg_dump -U <usuario> -Fc <banco_do_keycloak> > /tmp/keycloak.dump`, e copie o arquivo para fora do container (`docker cp <container-postgres>:/tmp/keycloak.dump .`). Confirme que a tag atual é `26.8.1`: a imagem nova usa a mesma versão, então não há migração de schema.
+2. **Dokploy → Provider:** Git (repositório e branch), Build Type **Dockerfile**, Docker File `Dockerfile`, Docker Context Path / Build Path `infra/keycloak`.
+3. **Advanced → Run Command:** **apague** Command e Args. Assim roda o padrão da imagem, `start --optimized`. Se deixar `kc.sh start`, funciona, mas reconstrói o Keycloak a cada início.
+4. **Opções de build já estão na imagem** (`KC_DB`, `KC_HEALTH_ENABLED`). Variáveis de build como `KC_FEATURES`, `KC_METRICS_ENABLED`, `KC_HTTP_RELATIVE_PATH` e `KC_CACHE*` definidas no Dokploy são ignoradas com um aviso sob `--optimized`; se um dia precisar delas, coloque no `ENV` do estágio de build do Dockerfile. As de execução (`KC_DB_URL`, `KC_HOSTNAME`, `KC_PROXY_HEADERS`, `KC_HTTP_ENABLED`, senhas) continuam valendo.
+5. **Health** fica na porta de gerenciamento 9000 (`/health/ready`), não na 8080. A imagem não tem `curl`.
+6. **Depois do deploy:** o log não tem o aviso "build time options differ"; a tela de login mostra o logo; um e-mail de teste de "esqueci minha senha" mostra o logo (a URL da logo responde 200 no host público).
+7. **Rollback:** volte o Dokploy para a imagem `quay.io/keycloak/keycloak:26.8.1` com Command `/opt/keycloak/bin/kc.sh` e Args `start`, no mesmo banco.
 
 ## Tema de e-mail (FipID)
 
