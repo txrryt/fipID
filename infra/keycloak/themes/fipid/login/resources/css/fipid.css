@@ -89,7 +89,8 @@ body#keycloak-bg {
   --pf-v5-c-login--PaddingBottom: 2.5rem;
   --pf-v5-c-login__header--MarginBottom: 0;
   --pf-v5-c-login__header--c-brand--MarginBottom: 0;
-  --fipid-haste-x: calc(50% - 30rem);
+  /* Em telas estreitas a haste sairia da tela e soltaria as barras: ela para a 4rem da borda. */
+  --fipid-haste-x: max(4rem, calc(50% - 30rem));
   position: relative;
   overflow: hidden;
   min-height: 100vh;
@@ -513,15 +514,15 @@ input[type="radio"]:focus-visible {
 
 /* ---------- Celular ---------- */
 
-@media (max-width: 767.98px) {
+/* Abaixo de 1100 px não cabem haste e barras ao lado do cartão: as barras vão para o topo,
+   saindo da borda, e a haste sai de cena (mesma regra do portal). */
+@media (max-width: 1099.98px) {
   .pf-v5-c-login {
     --pf-v5-c-login--PaddingTop: 4.75rem;
     --pf-v5-c-login--PaddingBottom: 1rem;
-    padding-inline: 0.75rem;
     align-items: start;
   }
 
-  /* No celular as barras ficam no topo, saindo da borda; a haste sai de cena. */
   .pf-v5-c-login::before {
     --barra: 0.875rem;
     --vao: 0.5rem;
@@ -533,6 +534,12 @@ input[type="radio"]:focus-visible {
 
   .pf-v5-c-login::after {
     display: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .pf-v5-c-login {
+    padding-inline: 0.75rem;
   }
 
   .pf-v5-c-login__container {

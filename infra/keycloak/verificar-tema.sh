@@ -39,8 +39,8 @@ while read -r href; do
 done < <(grep -Eo 'href="[^"]*\.css"' <<<"$HTML" | sed 's/^href="//; s/"$//; s/&amp;/\&/g')
 [ -z "$CSS_EXTERNO" ] && echo "ok: CSS sem url() nem @import externos" || { echo "FALHA: CSS pede recurso externo: $CSS_EXTERNO"; falhou=1; }
 
-for largura in 1280 360; do
-  npx --yes playwright@1.65.2 screenshot --full-page --viewport-size="$largura,800" "$LOGIN" "$SAIDA/login-$largura.png" >/dev/null \
+for largura in 1280 1100 1024 900 768 360; do
+  npx --yes playwright@1.65.2 screenshot --wait-for-timeout=1500 --full-page --viewport-size="$largura,800" "$LOGIN" "$SAIDA/login-$largura.png" >/dev/null \
     && echo "screenshot: $SAIDA/login-$largura.png"
 done
 
