@@ -32,6 +32,12 @@ falhou=0
 grep -q 'css/fipid.css' <<<"$HTML" && echo "ok: fipid.css na página" || { echo "FALHA: fipid.css não está na página de login"; falhou=1; }
 grep -q '<html[^>]*lang="pt-BR"' <<<"$HTML" && echo 'ok: <html lang="pt-BR">' || { echo 'FALHA: <html lang="pt-BR"> ausente'; falhou=1; }
 grep -qi 'fonts.googleapis\|fonts.gstatic' <<<"$HTML" && { echo "FALHA: fonte carregada de CDN"; falhou=1; } || echo "ok: sem fontes de CDN"
+# Os CSS (e as fontes que eles pedem em url()/@import) também não podem apontar para fora.
+CSS_EXTERNO=
+while read -r href; do
+  CSS_EXTERNO+=$(curl -sfL "$BASE$href" | grep -Eio "(url\([\"' ]*|@import[ \"']+)https?://[^)\"' ]+" || true)
+done < <(grep -Eo 'href="[^"]*\.css"' <<<"$HTML" | sed 's/^href="//; s/"$//; s/&amp;/\&/g')
+[ -z "$CSS_EXTERNO" ] && echo "ok: CSS sem url() nem @import externos" || { echo "FALHA: CSS pede recurso externo: $CSS_EXTERNO"; falhou=1; }
 
 for largura in 1280 360; do
   npx --yes playwright@1.65.2 screenshot --full-page --viewport-size="$largura,800" "$LOGIN" "$SAIDA/login-$largura.png" >/dev/null \
