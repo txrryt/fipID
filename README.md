@@ -122,6 +122,20 @@ docker compose version
    - Console de administração: http://localhost:8080/admin (realm `master`, usuário e senha definidos no `.env`)
    - Conta de usuário do realm de desenvolvimento: http://localhost:8080/realms/fipid-dev/account
 
+### O que o realm `fipid-dev` já traz
+
+- **Bloqueio de tentativas:** 5 senhas erradas bloqueiam o login por 1 minuto, e o tempo aumenta até 15 minutos.
+- **Política de senha:** 12 a 128 caracteres, sem ser igual ao usuário ou ao e-mail, sem repetir as 3 últimas; hash Argon2id.
+- **Verificação de e-mail** e "esqueci minha senha" ativadas.
+- **Eventos de login e de administração** gravados por 30 dias (Console → Events).
+- **Roles:** `usuario`, `rh`, `diretoria`, `desenvolvedor`, `administrador` (além de `gestor` e `suporte`).
+- **Client `fipid-api`** (confidencial, só service account com `manage-users` e `view-users`), usado pela API do FipID. O segredo é gerado na importação: copie em Console → Clients → `fipid-api` → Credentials para o `.env` da API.
+- **Client `fipid-app`** coloca `fipid-api` no `aud` do token, para a API aceitar.
+- **E-mails de dev** vão para o Mailpit: http://localhost:8025. Nada sai para a internet.
+
+> Não coloque `usuario` nas default roles do realm: a API atribui essa role ao criar a conta.
+> A importação só acontece com o banco vazio. Para aplicar mudanças deste arquivo num ambiente que já existe: `docker compose down -v` e `docker compose up -d` (apaga os dados de dev).
+
 ### Comandos úteis
 
 | Comando | O que faz |
@@ -145,10 +159,6 @@ docker compose version
 - **Erro de porta 8080 em uso:** outro programa ou container usa a porta. Pare-o ou rode `docker ps` para identificar.
 - **O admin não entra:** o login do admin é em `http://localhost:8080/admin`, e não em `/realms/fipid-dev/...`. Confira também a senha usada na primeira inicialização.
 - **Precisa recomeçar do zero (ambiente de dev):** `docker compose down -v` e depois `docker compose up -d`.
-
-## Observação
-
-A configuração do realm (client, roles e usuários de teste) foi feita localmente e ainda precisa ser exportada para o repositório, para que todos os integrantes tenham exatamente o mesmo ambiente.
 
 ## Como contribuir
 

@@ -30,12 +30,12 @@
   "registrationAllowed": false,
   "registrationEmailAsUsername": false,
   "rememberMe": false,
-  "verifyEmail": false,
+  "verifyEmail": true,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
-  "resetPasswordAllowed": false,
+  "resetPasswordAllowed": true,
   "editUsernameAllowed": false,
-  "bruteForceProtected": false,
+  "bruteForceProtected": true,
   "permanentLockout": false,
   "maxTemporaryLockouts": 0,
   "bruteForceStrategy": "MULTIPLE",
@@ -44,7 +44,7 @@
   "waitIncrementSeconds": 60,
   "quickLoginCheckMilliSeconds": 1000,
   "maxDeltaTimeSeconds": 43200,
-  "failureFactor": 30,
+  "failureFactor": 5,
   "maxSecondaryAuthFailures": 0,
   "roles": {
     "realm": [
@@ -127,6 +127,22 @@
         "id": "b17650d4-7e3e-4633-a4be-878a69798138",
         "name": "suporte",
         "description": "",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "5a6585a2-5076-47f4-8c54-3a8453e1a8c7",
+        "attributes": {}
+      },
+      {
+        "name": "rh",
+        "description": "Recursos Humanos: cria e gerencia contas",
+        "composite": false,
+        "clientRole": false,
+        "containerId": "5a6585a2-5076-47f4-8c54-3a8453e1a8c7",
+        "attributes": {}
+      },
+      {
+        "name": "diretoria",
+        "description": "Diretoria: cria e gerencia contas",
         "composite": false,
         "clientRole": false,
         "containerId": "5a6585a2-5076-47f4-8c54-3a8453e1a8c7",
@@ -809,6 +825,21 @@
         "offline_access",
         "organization",
         "microprofile-jwt"
+      ],
+      "protocolMappers": [
+        {
+          "name": "audience fipid-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "fipid-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true",
+            "lightweight.claim": "false"
+          }
+        }
       ]
     },
     {
@@ -921,6 +952,36 @@
         "organization",
         "microprofile-jwt"
       ]
+    },
+    {
+      "clientId": "fipid-api",
+      "name": "FipID API",
+      "description": "Service account da API de negócio (gestão de usuários)",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "oidc.ciba.grant.enabled": "false",
+        "standard.token.exchange.enabled": "false"
+      },
+      "fullScopeAllowed": true,
+      "defaultClientScopes": [
+        "basic",
+        "roles"
+      ],
+      "optionalClientScopes": []
     }
   ],
   "clientScopes": [
@@ -1646,13 +1707,21 @@
     "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
     "strictTransportSecurity": "max-age=31536000; includeSubDomains"
   },
-  "smtpServer": {},
-  "eventsEnabled": false,
+  "smtpServer": {
+    "host": "mailpit",
+    "port": "1025",
+    "from": "nao-responda@fipid.local",
+    "fromDisplayName": "FipID",
+    "ssl": "false",
+    "starttls": "false",
+    "auth": "false"
+  },
+  "eventsEnabled": true,
   "eventsListeners": [
     "jboss-logging"
   ],
   "enabledEventTypes": [],
-  "adminEventsEnabled": false,
+  "adminEventsEnabled": true,
   "adminEventsDetailsEnabled": false,
   "identityProviders": [],
   "identityProviderMappers": [],
@@ -2684,5 +2753,23 @@
   },
   "clientPolicies": {
     "policies": []
-  }
+  },
+  "passwordPolicy": "length(12) and maxLength(128) and notUsername and notEmail and passwordHistory(3) and hashAlgorithm(argon2)",
+  "eventsExpiration": 2592000,
+  "users": [
+    {
+      "username": "service-account-fipid-api",
+      "enabled": true,
+      "serviceAccountClientId": "fipid-api",
+      "realmRoles": [
+        "default-roles-fipid-dev"
+      ],
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users"
+        ]
+      }
+    }
+  ]
 }

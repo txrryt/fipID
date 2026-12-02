@@ -24,6 +24,12 @@ services:
       - "8080:8080"       # porta_do_seu_pc:porta_do_container
     depends_on:
       - keycloak-db
+      - mailpit
+
+  mailpit:                # caixa de e-mail falsa de dev: nada sai para a internet
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"   # veja os e-mails em http://localhost:8025
 
 volumes:
   keycloak_data:
