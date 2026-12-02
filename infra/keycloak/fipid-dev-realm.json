@@ -131,22 +131,6 @@
         "clientRole": false,
         "containerId": "5a6585a2-5076-47f4-8c54-3a8453e1a8c7",
         "attributes": {}
-      },
-      {
-        "name": "rh",
-        "description": "Recursos Humanos: cria e gerencia contas",
-        "composite": false,
-        "clientRole": false,
-        "containerId": "5a6585a2-5076-47f4-8c54-3a8453e1a8c7",
-        "attributes": {}
-      },
-      {
-        "name": "diretoria",
-        "description": "Diretoria: cria e gerencia contas",
-        "composite": false,
-        "clientRole": false,
-        "containerId": "5a6585a2-5076-47f4-8c54-3a8453e1a8c7",
-        "attributes": {}
       }
     ],
     "client": {
@@ -501,10 +485,249 @@
           "containerId": "92d29087-861a-4f14-9c3c-ac9112723191",
           "attributes": {}
         }
+      ],
+      "fipid-api": [
+        {
+          "name": "pessoas.ver",
+          "description": "Ver pessoas",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "pessoas.cadastrar",
+          "description": "Cadastrar pessoas",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "pessoas.editar",
+          "description": "Editar dados de pessoas",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "pessoas.ativacao",
+          "description": "Desativar e reativar contas",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "pessoas.cargos",
+          "description": "Definir os cargos das pessoas",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "setores.gerenciar",
+          "description": "Criar, editar e desativar setores",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "cargos.gerenciar",
+          "description": "Criar, editar e desativar cargos",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "cargos.permissoes",
+          "description": "Definir as permissões dos cargos",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "auditoria.ver",
+          "description": "Ver a auditoria",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "autocadastro.gerenciar",
+          "description": "Gerenciar as regras de autocadastro",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        }
+      ],
+      "avaliacao": [
+        {
+          "name": "administrador",
+          "description": "Administra a avaliação de professores",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        },
+        {
+          "name": "responder",
+          "description": "Responde à avaliação de professores",
+          "composite": false,
+          "clientRole": true,
+          "attributes": {}
+        }
       ]
     }
   },
-  "groups": [],
+  "groups": [
+    {
+      "name": "setores",
+      "path": "/setores",
+      "subGroups": [
+        {
+          "name": "DIR",
+          "path": "/setores/DIR",
+          "subGroups": [
+            {
+              "name": "Diretor",
+              "path": "/setores/DIR/Diretor",
+              "subGroups": [],
+              "attributes": {
+                "fipid.tipo": [
+                  "cargo"
+                ],
+                "fipid.posicao": [
+                  "90"
+                ],
+                "fipid.ativo": [
+                  "true"
+                ]
+              },
+              "realmRoles": [],
+              "clientRoles": {
+                "fipid-api": [
+                  "pessoas.ver",
+                  "pessoas.cadastrar",
+                  "pessoas.editar",
+                  "pessoas.ativacao",
+                  "pessoas.cargos",
+                  "setores.gerenciar",
+                  "cargos.gerenciar",
+                  "cargos.permissoes",
+                  "auditoria.ver",
+                  "autocadastro.gerenciar"
+                ]
+              }
+            }
+          ],
+          "attributes": {
+            "fipid.tipo": [
+              "setor"
+            ],
+            "fipid.nome": [
+              "Diretoria"
+            ],
+            "fipid.sigla": [
+              "DIR"
+            ],
+            "fipid.ativo": [
+              "true"
+            ]
+          },
+          "realmRoles": [],
+          "clientRoles": {}
+        },
+        {
+          "name": "CPA",
+          "path": "/setores/CPA",
+          "subGroups": [
+            {
+              "name": "Coordenadora",
+              "path": "/setores/CPA/Coordenadora",
+              "subGroups": [],
+              "attributes": {
+                "fipid.tipo": [
+                  "cargo"
+                ],
+                "fipid.posicao": [
+                  "50"
+                ],
+                "fipid.ativo": [
+                  "true"
+                ]
+              },
+              "realmRoles": [],
+              "clientRoles": {
+                "avaliacao": [
+                  "administrador"
+                ]
+              }
+            }
+          ],
+          "attributes": {
+            "fipid.tipo": [
+              "setor"
+            ],
+            "fipid.nome": [
+              "Comissão Própria de Avaliação"
+            ],
+            "fipid.sigla": [
+              "CPA"
+            ],
+            "fipid.ativo": [
+              "true"
+            ]
+          },
+          "realmRoles": [],
+          "clientRoles": {}
+        },
+        {
+          "name": "DISC",
+          "path": "/setores/DISC",
+          "subGroups": [
+            {
+              "name": "Aluno",
+              "path": "/setores/DISC/Aluno",
+              "subGroups": [],
+              "attributes": {
+                "fipid.tipo": [
+                  "cargo"
+                ],
+                "fipid.posicao": [
+                  "0"
+                ],
+                "fipid.ativo": [
+                  "true"
+                ]
+              },
+              "realmRoles": [],
+              "clientRoles": {
+                "avaliacao": [
+                  "responder"
+                ]
+              }
+            }
+          ],
+          "attributes": {
+            "fipid.tipo": [
+              "setor"
+            ],
+            "fipid.nome": [
+              "Discentes"
+            ],
+            "fipid.sigla": [
+              "DISC"
+            ],
+            "fipid.ativo": [
+              "true"
+            ]
+          },
+          "realmRoles": [],
+          "clientRoles": {}
+        }
+      ],
+      "attributes": {},
+      "realmRoles": [],
+      "clientRoles": {}
+    }
+  ],
   "defaultRole": {
     "id": "b40efecd-1ad8-4fac-bb8c-180bd6af0e29",
     "name": "default-roles-fipid-dev",
@@ -565,6 +788,13 @@
       "roles": [
         "offline_access"
       ]
+    },
+    {
+      "client": "fipid-app",
+      "roles": [
+        "administrador",
+        "usuario"
+      ]
     }
   ],
   "clientScopeMappings": {
@@ -574,6 +804,32 @@
         "roles": [
           "manage-account",
           "view-groups"
+        ]
+      }
+    ],
+    "fipid-api": [
+      {
+        "client": "fipid-app",
+        "roles": [
+          "pessoas.ver",
+          "pessoas.cadastrar",
+          "pessoas.editar",
+          "pessoas.ativacao",
+          "pessoas.cargos",
+          "setores.gerenciar",
+          "cargos.gerenciar",
+          "cargos.permissoes",
+          "auditoria.ver",
+          "autocadastro.gerenciar"
+        ]
+      }
+    ],
+    "avaliacao": [
+      {
+        "client": "avaliacao",
+        "roles": [
+          "administrador",
+          "responder"
         ]
       }
     ]
@@ -794,7 +1050,7 @@
       "implicitFlowEnabled": false,
       "directAccessGrantsEnabled": false,
       "serviceAccountsEnabled": false,
-      "publicClient": true,
+      "publicClient": false,
       "frontchannelLogout": true,
       "protocol": "openid-connect",
       "attributes": {
@@ -809,7 +1065,7 @@
         "dpop.bound.access.tokens": "false"
       },
       "authenticationFlowBindingOverrides": {},
-      "fullScopeAllowed": true,
+      "fullScopeAllowed": false,
       "nodeReRegistrationTimeout": -1,
       "defaultClientScopes": [
         "web-origins",
@@ -980,6 +1236,46 @@
       "defaultClientScopes": [
         "basic",
         "roles"
+      ],
+      "optionalClientScopes": []
+    },
+    {
+      "clientId": "avaliacao",
+      "name": "Avaliação de Professores",
+      "description": "Sistema consumidor do FipID",
+      "enabled": true,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "http://localhost:3002/*"
+      ],
+      "webOrigins": [
+        "http://localhost:3002"
+      ],
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": true,
+      "protocol": "openid-connect",
+      "attributes": {
+        "fipid.sistema": "true",
+        "pkce.code.challenge.method": "S256",
+        "client.session.idle.timeout": "1800",
+        "oauth2.device.authorization.grant.enabled": "false",
+        "oidc.ciba.grant.enabled": "false",
+        "standard.token.exchange.enabled": "false"
+      },
+      "fullScopeAllowed": false,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "basic",
+        "email"
       ],
       "optionalClientScopes": []
     }
@@ -2767,7 +3063,8 @@
       "clientRoles": {
         "realm-management": [
           "manage-users",
-          "view-users"
+          "view-users",
+          "view-clients"
         ]
       }
     }

@@ -128,9 +128,11 @@ docker compose version
 - **Política de senha:** 12 a 128 caracteres, sem ser igual ao usuário ou ao e-mail, sem repetir as 3 últimas; hash Argon2id.
 - **Verificação de e-mail** e "esqueci minha senha" ativadas.
 - **Eventos de login e de administração** gravados por 30 dias (Console → Events).
-- **Roles:** `usuario`, `rh`, `diretoria`, `desenvolvedor`, `administrador` (além de `gestor` e `suporte`).
-- **Client `fipid-api`** (confidencial, só service account com `manage-users` e `view-users`), usado pela API do FipID. O segredo é gerado na importação: copie em Console → Clients → `fipid-api` → Credentials para o `.env` da API.
-- **Client `fipid-app`** coloca `fipid-api` no `aud` do token, para a API aceitar.
+- **Roles de realm:** `usuario` e `administrador` (além de `desenvolvedor`, `gestor` e `suporte`, que a API não usa).
+- **Client `fipid-api`** (confidencial, só service account com `manage-users`, `view-users` e `view-clients`), usado pela API do FipID, com as 10 permissões do catálogo como client roles (`pessoas.ver`, `cargos.gerenciar` etc.). O segredo é gerado na importação: copie em Console → Clients → `fipid-api` → Credentials para o `.env` da API.
+- **Client `fipid-app`** (confidencial, PKCE S256) coloca `fipid-api` no `aud` do token, para a API aceitar; `fullScopeAllowed` desligado, com escopo só de `administrador`, `usuario` e das roles do `fipid-api`. O segredo também é gerado na importação (Credentials) e fica no servidor do front.
+- **Client `avaliacao`** (Avaliação de Professores, `http://localhost:3002`): exemplo de sistema consumidor (`fipid.sistema=true`, roles `administrador` e `responder`, escopo só das próprias roles, sem `aud` `fipid-api`). Como registrar outro: `docs/guia-sistemas.md` no fipid-api.
+- **Setores e cargos de exemplo** (grupos sob `setores`): DIR → Diretor (posição 90, todas as permissões do catálogo), CPA → Coordenadora (50, `avaliacao/administrador`), DISC → Aluno (0, `avaliacao/responder`).
 - **E-mails de dev** vão para o Mailpit: http://localhost:8025. Nada sai para a internet.
 
 > Não coloque `usuario` nas default roles do realm: a API atribui essa role ao criar a conta.
