@@ -4,6 +4,7 @@
   "displayName": "FipID",
   "displayNameHtml": "<div class=\"kc-logo-text\"><span>FipID</span></div>",
   "loginTheme": "fipid",
+  "emailTheme": "fipid",
   "notBefore": 0,
   "defaultSignatureAlgorithm": "RS256",
   "revokeRefreshToken": false,

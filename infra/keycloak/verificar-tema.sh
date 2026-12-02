@@ -38,4 +38,30 @@ for largura in 1280 360; do
     && echo "screenshot: $SAIDA/login-$largura.png"
 done
 
+# --- E-mail "Crie sua senha": admin API dispara execute-actions-email; lê no Mailpit. ---
+ADM="$BASE/admin/realms/fipid-dev"
+TOKEN=$(curl -sf -d client_id=admin-cli -d grant_type=password -d username="$KC_ADMIN_USER" -d password="$KC_ADMIN_PASSWORD"   "$BASE/realms/master/protocol/openid-connect/token" | node -pe 'JSON.parse(require("fs").readFileSync(0)).access_token')
+AUTH="Authorization: Bearer $TOKEN"
+curl -sf -X POST -H "$AUTH" -H 'Content-Type: application/json' "$ADM/users"   -d '{"username":"maria.teste@fipid.local","email":"maria.teste@fipid.local","firstName":"Maria","lastName":"Teste","enabled":true}'
+UID_=$(curl -sf -H "$AUTH" "$ADM/users?username=maria.teste@fipid.local&exact=true" | node -pe 'JSON.parse(require("fs").readFileSync(0))[0].id')
+curl -sf -X PUT -H "$AUTH" -H 'Content-Type: application/json'   "$ADM/users/$UID_/execute-actions-email?client_id=account-console&redirect_uri=$BASE/realms/fipid-dev/account/"   -d '["UPDATE_PASSWORD","VERIFY_EMAIL"]'
+sleep 3
+MID=$(curl -sf http://localhost:8025/api/v1/messages | node -pe 'JSON.parse(require("fs").readFileSync(0)).messages[0].ID')
+MSG=$(curl -sf "http://localhost:8025/api/v1/message/$MID")
+field() { node -pe "const m=JSON.parse(require('fs').readFileSync(0)); $1" <<<"$MSG"; }
+ASSUNTO=$(field 'm.Subject'); EHTML=$(field 'm.HTML'); ETEXTO=$(field 'm.Text')
+printf '%s' "$EHTML" > "$SAIDA/email-crie-sua-senha.html"
+printf '%s' "$ETEXTO" > "$SAIDA/email-crie-sua-senha.txt"
+[ "$ASSUNTO" = "Crie sua senha do FipID" ] && echo "ok: assunto pt-BR" || { echo "FALHA: assunto era '$ASSUNTO'"; falhou=1; }
+grep -q '/login/fipid/img/logo.png' <<<"$EHTML" && echo "ok: logo no e-mail" || { echo "FALHA: logo ausente no HTML do e-mail"; falhou=1; }
+LINK=$(grep -o 'https\?://[^" <]*action-token[^" <]*' <<<"$EHTML" | head -1 | sed 's/&amp;/\&/g')
+[ -n "$LINK" ] && grep -q "$(sed 's/[?&=]/./g' <<<"${LINK:0:60}")" <<<"$ETEXTO" && echo "ok: botão com link e versão texto" || { echo "FALHA: link ausente no HTML ou no texto"; falhou=1; }
+grep -qi 'src="data:\|<link \|@import\|fonts.g' <<<"$EHTML" && { echo "FALHA: e-mail com base64, CSS externo ou fonte web"; falhou=1; } || echo "ok: e-mail sem base64, CSS externo ou fonte web"
+[ "$(curl -sL -o /dev/null -w '%{http_code}' "$(grep -o 'https\?://[^" ]*logo.png' <<<"$EHTML" | head -1)")" = 200 ] && echo "ok: URL da logo responde 200" || { echo "FALHA: URL da logo não responde"; falhou=1; }
+if [ -n "$LINK" ]; then
+  npx --yes playwright@1.65.2 screenshot --full-page --viewport-size="1280,800" "$LINK" "$SAIDA/email-link-acao.png" >/dev/null && echo "screenshot: $SAIDA/email-link-acao.png"
+fi
+npx --yes playwright@1.65.2 screenshot --full-page --viewport-size="700,800" "file:///$(cd "$SAIDA" && pwd -W 2>/dev/null || pwd)/email-crie-sua-senha.html" "$SAIDA/email-600.png" >/dev/null && echo "screenshot: $SAIDA/email-600.png"
+npx --yes playwright@1.65.2 screenshot --full-page --viewport-size="360,800" "file:///$(cd "$SAIDA" && pwd -W 2>/dev/null || pwd)/email-crie-sua-senha.html" "$SAIDA/email-360.png" >/dev/null && echo "screenshot: $SAIDA/email-360.png"
+
 exit $falhou

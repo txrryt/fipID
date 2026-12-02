@@ -180,7 +180,15 @@ A tela de login usa o tema `fipid` (`infra/keycloak/themes/fipid/login`), que he
 - Build Type: **Dockerfile**, contexto `infra/keycloak`, Dockerfile `Dockerfile`.
 - Comando: o padrão da imagem, `start --optimized`. **Sem** `--import-realm`: em produção o realm `fipid` já existe e é configurado pelo console.
 - Variáveis: as de banco (`KC_DB_URL`, `KC_DB_USERNAME`, `KC_DB_PASSWORD`), `KC_HOSTNAME=https://authfipid-unifip.fireuau.online`, e, atrás do proxy do Dokploy (que termina o HTTPS), `KC_PROXY_HEADERS=xforwarded` e `KC_HTTP_ENABLED=true`.
-- No realm `fipid`, escolha o tema em Realm settings → Themes → Login theme = `fipid`, e ligue a internacionalização com `pt-BR` padrão (Realm settings → Localization).
+- No realm `fipid`, escolha o tema em Realm settings → Themes → Login theme = `fipid` **e Email theme = `fipid`** (o `fipid-dev-realm.json` já traz os dois, mas o realm de produção é configurado à mão), e ligue a internacionalização com `pt-BR` padrão (Realm settings → Localization).
+
+## Tema de e-mail (FipID)
+
+Os e-mails do Keycloak ("Crie sua senha do FipID", confirmar e-mail, esqueci minha senha) usam o tema `fipid` em `infra/keycloak/themes/fipid/email`: layout em tabelas com estilos inline (funciona no Gmail, sem CSS externo nem fontes web) e versão em texto puro. Textos em `email/messages/`.
+
+- **Logo:** é uma imagem servida pelo próprio Keycloak (`/resources/00000/login/fipid/img/logo.png`), com o endereço público montado a partir do link do e-mail. Por isso o `KC_HOSTNAME` de produção precisa estar certo e acessível pela internet (o Gmail busca a imagem por um proxy). Para usar outro endereço, preencha `logoUrl` em `email/theme.properties`.
+- **Produção:** Realm settings → Themes → Email theme = `fipid`. Sem isso, os e-mails saem no padrão do Keycloak.
+- **Conferir:** o `verificar-tema.sh` também cria um usuário de teste, dispara o e-mail de primeiro acesso, lê no Mailpit e salva o HTML e o screenshot na pasta de saída.
 
 ## Como contribuir
 
