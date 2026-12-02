@@ -1,0 +1,2 @@
+# Scripts rodam no bash do Linux e do Git Bash: sempre LF
+*.sh text eol=lf

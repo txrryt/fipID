@@ -1,0 +1,577 @@
+/*
+ * Tema de login do FipID: camada sobre o keycloak.v2 (PatternFly 5), só CSS.
+ * Tokens e regras de uso: fipid-front/docs/identidade-visual.md.
+ */
+
+/* Fontes locais (OFL, licenças em ../fonts). Subconjunto latin: cobre o português. */
+@font-face {
+  font-family: "Archivo";
+  src: url("../fonts/archivo-latin-wdth-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  src: url("../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* Marca */
+  --fipid-azul: #0033c4;
+  --fipid-azul-escuro: #0028b5;
+  --fipid-azul-noite: #001a73;
+  --fipid-laranja: #f26b0f;
+
+  /* Neutros (azulados, da mesma família da marca) */
+  --fipid-tinta: #0b1533;
+  --fipid-grafite: #4a5470;
+  --fipid-borda: #7c87a3;
+  --fipid-linha: #dce2ef;
+  --fipid-nevoa: #f2f5fb;
+  --fipid-branco: #ffffff;
+
+  /* Estados (texto sobre o fundo do mesmo estado) */
+  --fipid-erro: #a8200f;
+  --fipid-erro-fundo: #fdeeec;
+  --fipid-aviso: #7a3700;
+  --fipid-aviso-fundo: #fff1e5;
+  --fipid-sucesso: #0f6645;
+  --fipid-sucesso-fundo: #e8f6ef;
+  --fipid-info-fundo: #edf2ff;
+
+  /* Tipografia */
+  --fipid-fonte-titulo: "Archivo", "Arial Black", system-ui, sans-serif;
+  --fipid-fonte-texto: "Atkinson Hyperlegible Next", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Forma */
+  --fipid-raio-cartao: 1.5rem;
+  --fipid-raio-controle: 0.625rem;
+  --fipid-sombra-cartao: 0 1px 2px rgb(0 20 90 / 0.18), 0 1.5rem 3rem -0.75rem rgb(0 16 80 / 0.5);
+  --fipid-anel-foco: 0 0 0 3px rgb(0 51 196 / 0.28);
+
+  /* PatternFly: cores e fontes globais apontando para a marca */
+  --pf-v5-global--FontFamily--text: var(--fipid-fonte-texto);
+  --pf-v5-global--FontFamily--heading: var(--fipid-fonte-titulo);
+  --pf-v5-global--primary-color--100: var(--fipid-azul);
+  --pf-v5-global--primary-color--200: var(--fipid-azul-escuro);
+  --pf-v5-global--link--Color: var(--fipid-azul);
+  --pf-v5-global--link--Color--hover: var(--fipid-azul-escuro);
+  --pf-v5-global--Color--100: var(--fipid-tinta);
+  --pf-v5-global--Color--200: var(--fipid-grafite);
+  --pf-v5-global--danger-color--100: var(--fipid-erro);
+  --pf-v5-global--danger-color--200: var(--fipid-erro);
+  --keycloak-card-top-color: transparent;
+}
+
+/* ---------- Página ---------- */
+
+html.login-pf,
+.login-pf body {
+  background: var(--fipid-azul);
+}
+
+body#keycloak-bg {
+  font-family: var(--fipid-fonte-texto);
+  color: var(--fipid-tinta);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* O fundo é o símbolo da logo em escala de página: a haste inclinada do "E"
+   (::after) e as duas barras laranja que saem dela até o cartão (::before). */
+.pf-v5-c-login {
+  --pf-v5-c-login--PaddingTop: 2.5rem;
+  --pf-v5-c-login--PaddingBottom: 2.5rem;
+  --pf-v5-c-login__header--MarginBottom: 0;
+  --pf-v5-c-login__header--c-brand--MarginBottom: 0;
+  --fipid-haste-x: calc(50% - 30rem);
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.pf-v5-c-login::before,
+.pf-v5-c-login::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Duas barras com a ponta cortada em diagonal, como na logo. */
+.pf-v5-c-login::before {
+  --barra: 1.75rem;
+  --vao: 1.125rem;
+  --corte: 0.9rem;
+  top: calc(50% - 3.5rem);
+  left: var(--fipid-haste-x);
+  width: calc(50% - 16rem - var(--fipid-haste-x));
+  height: calc(2 * var(--barra) + var(--vao));
+  background: var(--fipid-laranja);
+  clip-path: polygon(
+    0 0, 100% 0, calc(100% - var(--corte)) var(--barra), 0 var(--barra),
+    0 calc(var(--barra) + var(--vao)), calc(100% - 1.5rem) calc(var(--barra) + var(--vao)),
+    calc(100% - 1.5rem - var(--corte)) 100%, 0 100%);
+}
+
+.pf-v5-c-login::after {
+  top: -10%;
+  bottom: -10%;
+  left: calc(var(--fipid-haste-x) - 4rem);
+  width: 5rem;
+  background: linear-gradient(90deg, var(--fipid-azul-escuro) 0 calc(100% - 0.75rem), var(--fipid-laranja) calc(100% - 0.75rem));
+  transform: skewX(-14deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .pf-v5-c-login::before {
+    animation: fipid-barras 650ms cubic-bezier(0.2, 0.8, 0.2, 1) 120ms both;
+  }
+}
+
+@keyframes fipid-barras {
+  from { transform: scaleX(0); transform-origin: left; }
+}
+
+/* ---------- Cartão ---------- */
+
+.pf-v5-c-login__container {
+  position: relative;
+  z-index: 1;
+  display: block;
+  max-width: 28rem;
+  padding: 0;
+  background: var(--fipid-branco);
+  border-radius: var(--fipid-raio-cartao);
+  box-shadow: var(--fipid-sombra-cartao);
+}
+
+.pf-v5-c-login__header {
+  margin: 0;
+  padding: 2.25rem 2.5rem 0;
+}
+
+#kc-header-wrapper {
+  text-align: start;
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+div.kc-logo-text {
+  --keycloak-logo-url: url("../img/logo.png");
+  --keycloak-logo-height: 2.75rem;
+  --keycloak-logo-width: 10.1rem;
+  margin: 0;
+  background-position: left center;
+}
+
+/* O nome continua para leitores de tela; só a imagem aparece. */
+div.kc-logo-text span {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pf-v5-c-login__main {
+  margin: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Só o título fica aqui; o seletor de idioma vai para o canto do cartão (abaixo). */
+.pf-v5-c-login__main-header {
+  display: block;
+  border-top: 0;
+  padding: 1.75rem 2.5rem 0.25rem;
+}
+
+.pf-v5-c-login__main-body {
+  padding: 1.25rem 2.5rem 2.5rem;
+}
+
+.pf-v5-c-login__main-footer:empty {
+  display: none;
+}
+
+/* ---------- Tipografia ---------- */
+
+#kc-page-title {
+  font-family: var(--fipid-fonte-titulo);
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 112%;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--fipid-tinta);
+}
+
+.pf-v5-c-form__label-text,
+.pf-v5-c-form__label {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--fipid-tinta);
+}
+
+.pf-v5-c-login__main-body,
+#kc-info-wrapper,
+.instruction,
+#kc-form-options {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.pf-v5-c-login__main-body p,
+.instruction {
+  color: var(--fipid-grafite);
+}
+
+a,
+.pf-v5-c-button.pf-m-link {
+  color: var(--fipid-azul);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover,
+.pf-v5-c-button.pf-m-link:hover {
+  color: var(--fipid-azul-escuro);
+  text-decoration-thickness: 2px;
+}
+
+/* Link "Esqueci minha senha" logo abaixo do campo: um respiro e área de toque maior */
+.pf-v5-c-form__helper-text a {
+  display: inline-block;
+  margin-top: 0.375rem;
+  padding-block: 0.125rem;
+}
+
+/* ---------- Campos ---------- */
+
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--FontSize: 1rem;
+  --pf-v5-c-form-control--PaddingTop: 0.75rem;
+  --pf-v5-c-form-control--PaddingBottom: 0.75rem;
+  --pf-v5-c-form-control--inset--base: 0.875rem;
+  --pf-v5-c-form-control--before--BorderBottomWidth: 1.5px;
+  --pf-v5-c-form-control--before--BorderTopWidth: 1.5px;
+  --pf-v5-c-form-control--before--BorderRightWidth: 1.5px;
+  --pf-v5-c-form-control--before--BorderLeftWidth: 1.5px;
+  --pf-v5-c-form-control--before--BorderTopColor: var(--fipid-borda);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--fipid-borda);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--fipid-borda);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--fipid-borda);
+  --pf-v5-c-form-control--after--BorderBottomWidth: 0;
+  --pf-v5-c-form-control--focus--after--BorderBottomWidth: 0;
+  border-radius: var(--fipid-raio-controle);
+  background: var(--fipid-branco);
+}
+
+.pf-v5-c-form-control::before {
+  border-radius: inherit;
+}
+
+.pf-v5-c-form-control:hover {
+  --pf-v5-c-form-control--before--BorderTopColor: var(--fipid-grafite);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--fipid-grafite);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--fipid-grafite);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--fipid-grafite);
+}
+
+.pf-v5-c-form-control:focus-within {
+  --pf-v5-c-form-control--before--BorderTopColor: var(--fipid-azul);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--fipid-azul);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--fipid-azul);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--fipid-azul);
+  --pf-v5-c-form-control--before--BorderTopWidth: 2px;
+  --pf-v5-c-form-control--before--BorderRightWidth: 2px;
+  --pf-v5-c-form-control--before--BorderBottomWidth: 2px;
+  --pf-v5-c-form-control--before--BorderLeftWidth: 2px;
+  box-shadow: var(--fipid-anel-foco);
+}
+
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  outline: none;
+}
+
+.pf-v5-c-form-control.pf-m-error {
+  --pf-v5-c-form-control--before--BorderTopColor: var(--fipid-erro);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--fipid-erro);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--fipid-erro);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--fipid-erro);
+}
+
+.pf-v5-c-form-control.pf-m-readonly {
+  background: var(--fipid-nevoa);
+}
+
+/* Senha + botão de mostrar: um campo só, com o botão por dentro da borda. */
+.pf-v5-c-input-group {
+  position: relative;
+  border-radius: var(--fipid-raio-controle);
+}
+
+.pf-v5-c-input-group > .pf-v5-c-input-group__item.pf-m-fill .pf-v5-c-form-control {
+  border-radius: var(--fipid-raio-controle);
+}
+
+.pf-v5-c-input-group .pf-v5-c-form-control input {
+  padding-inline-end: 3.25rem;
+}
+
+.pf-v5-c-input-group > .pf-v5-c-input-group__item:not(.pf-m-fill) {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 2;
+  margin: 0;
+}
+
+.pf-v5-c-button.pf-m-control {
+  --pf-v5-c-button--m-control--after--BorderTopColor: transparent;
+  --pf-v5-c-button--m-control--after--BorderRightColor: transparent;
+  --pf-v5-c-button--m-control--after--BorderBottomColor: transparent;
+  --pf-v5-c-button--m-control--after--BorderLeftColor: transparent;
+  --pf-v5-c-button--m-control--BackgroundColor: transparent;
+  --pf-v5-c-button--m-control--hover--BackgroundColor: transparent;
+  width: 3rem;
+  color: var(--fipid-grafite);
+  border-radius: 0 var(--fipid-raio-controle) var(--fipid-raio-controle) 0;
+}
+
+.pf-v5-c-button.pf-m-control::after {
+  border: 0;
+}
+
+.pf-v5-c-button.pf-m-control:hover {
+  color: var(--fipid-azul);
+}
+
+/* Mensagem de erro do campo */
+.pf-v5-c-helper-text__item.pf-m-error,
+.kc-feedback-text.pf-m-error,
+span.pf-m-error {
+  color: var(--fipid-erro);
+  font-size: 0.9375rem;
+}
+
+/* ---------- Botões ---------- */
+
+.pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: var(--fipid-raio-controle);
+  --pf-v5-c-button--after--BorderRadius: var(--fipid-raio-controle);
+  font-family: var(--fipid-fonte-texto);
+}
+
+.pf-v5-c-button.pf-m-primary,
+.pf-v5-c-button.pf-m-secondary {
+  --pf-v5-c-button--PaddingTop: 0.75rem;
+  --pf-v5-c-button--PaddingBottom: 0.75rem;
+  --pf-v5-c-button--FontSize: 1rem;
+  --pf-v5-c-button--FontWeight: 700;
+  min-height: 3rem;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--BackgroundColor: var(--fipid-azul);
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: var(--fipid-azul-escuro);
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: var(--fipid-azul-escuro);
+  --pf-v5-c-button--m-primary--active--BackgroundColor: var(--fipid-azul-noite);
+}
+
+.pf-v5-c-button.pf-m-secondary {
+  --pf-v5-c-button--m-secondary--Color: var(--fipid-azul);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--fipid-azul-escuro);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--fipid-azul);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--fipid-azul-escuro);
+  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--fipid-azul-escuro);
+  text-decoration: none;
+}
+
+/* Foco visível de teclado em tudo que é clicável */
+a:focus-visible,
+button:focus-visible,
+.pf-v5-c-button:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="radio"]:focus-visible {
+  outline: 3px solid var(--fipid-azul);
+  outline-offset: 2px;
+}
+
+/* ---------- Alertas (erro de login, avisos, sucesso) ---------- */
+
+.pf-v5-c-alert.pf-m-inline {
+  --pf-v5-c-alert--BoxShadow: none;
+  --pf-v5-c-alert--BorderTopWidth: 0;
+  --pf-v5-c-alert__FontSize: 0.9375rem;
+  --pf-v5-c-alert--PaddingTop: 0.875rem;
+  --pf-v5-c-alert--PaddingBottom: 0.875rem;
+  --pf-v5-c-alert__title--FontWeight: 600;
+  border-radius: var(--fipid-raio-controle);
+  border-inline-start: 4px solid var(--fipid-azul);
+  background: var(--fipid-info-fundo);
+  color: var(--fipid-tinta);
+  line-height: 1.45;
+}
+
+.pf-v5-c-alert.pf-m-inline .pf-v5-c-alert__title {
+  color: inherit;
+}
+
+.pf-v5-c-alert.pf-m-inline .pf-v5-c-alert__icon {
+  color: var(--fipid-azul);
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  border-inline-start-color: var(--fipid-erro);
+  background: var(--fipid-erro-fundo);
+  color: var(--fipid-erro);
+}
+
+.pf-v5-c-alert.pf-m-danger .pf-v5-c-alert__icon {
+  color: var(--fipid-erro);
+}
+
+.pf-v5-c-alert.pf-m-warning {
+  border-inline-start-color: var(--fipid-laranja);
+  background: var(--fipid-aviso-fundo);
+  color: var(--fipid-aviso);
+}
+
+.pf-v5-c-alert.pf-m-warning .pf-v5-c-alert__icon {
+  color: var(--fipid-aviso);
+}
+
+.pf-v5-c-alert.pf-m-success {
+  border-inline-start-color: var(--fipid-sucesso);
+  background: var(--fipid-sucesso-fundo);
+  color: var(--fipid-sucesso);
+}
+
+.pf-v5-c-alert.pf-m-success .pf-v5-c-alert__icon {
+  color: var(--fipid-sucesso);
+}
+
+/* ---------- Seletor de idioma (no canto do cartão, ao lado da logo) ---------- */
+
+.pf-v5-c-login__main-header-utilities {
+  position: absolute;
+  top: 2.4rem;
+  right: 2.5rem;
+  width: 11rem; /* cabe "Português (Brasil)" inteiro */
+}
+
+/* O select ocupa a largura toda, por baixo da seta: reserva o espaço dela. */
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control > select {
+  padding-inline-end: 2.5rem;
+  text-overflow: ellipsis;
+}
+
+/* Instruções no rodapé do cartão (ex.: esqueci a senha) seguem o alinhamento do resto */
+#kc-info-wrapper {
+  text-align: start;
+  font-size: 0.9375rem;
+  color: var(--fipid-grafite);
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+  --pf-v5-c-form-control--FontSize: 0.875rem;
+  --pf-v5-c-form-control--PaddingTop: 0.375rem;
+  --pf-v5-c-form-control--PaddingBottom: 0.375rem;
+  --pf-v5-c-form-control--before--BorderTopColor: var(--fipid-borda);
+  --pf-v5-c-form-control--before--BorderRightColor: var(--fipid-borda);
+  --pf-v5-c-form-control--before--BorderBottomColor: var(--fipid-borda);
+  --pf-v5-c-form-control--before--BorderLeftColor: var(--fipid-borda);
+  color: var(--fipid-grafite);
+}
+
+/* ---------- Telas com mais conteúdo (OTP, códigos) ---------- */
+
+.kc-qr-code img,
+#kc-totp-secret-qr-code {
+  border-radius: var(--fipid-raio-controle);
+  border: 1.5px solid var(--fipid-linha);
+  box-shadow: none;
+}
+
+#kc-totp-secret-key {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.06em;
+  word-break: break-all;
+}
+
+/* ---------- Celular ---------- */
+
+@media (max-width: 767.98px) {
+  .pf-v5-c-login {
+    --pf-v5-c-login--PaddingTop: 4.75rem;
+    --pf-v5-c-login--PaddingBottom: 1rem;
+    padding-inline: 0.75rem;
+    align-items: start;
+  }
+
+  /* No celular as barras ficam no topo, saindo da borda; a haste sai de cena. */
+  .pf-v5-c-login::before {
+    --barra: 0.875rem;
+    --vao: 0.5rem;
+    --corte: 0.45rem;
+    top: 1.75rem;
+    left: 0;
+    width: 62%;
+  }
+
+  .pf-v5-c-login::after {
+    display: none;
+  }
+
+  .pf-v5-c-login__container {
+    max-width: none;
+    border-radius: 1.25rem;
+  }
+
+  .pf-v5-c-login__header {
+    padding: 1.5rem 1.5rem 0;
+  }
+
+  div.kc-logo-text {
+    --keycloak-logo-height: 2.25rem;
+    --keycloak-logo-width: 8.25rem;
+  }
+
+  .pf-v5-c-login__main-header-utilities {
+    top: 1.5rem;
+    right: 1.5rem;
+    width: 9.25rem;
+  }
+
+  .pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+    --pf-v5-c-form-control--FontSize: 0.8125rem;
+  }
+
+  .pf-v5-c-login__main-header-utilities .pf-v5-c-form-control > select {
+    padding-inline-end: 2rem;
+  }
+
+  .pf-v5-c-login__main-header {
+    padding: 1.5rem 1.5rem 0.25rem;
+  }
+
+  .pf-v5-c-login__main-body {
+    padding: 1rem 1.5rem 1.75rem;
+  }
+
+  #kc-page-title {
+    font-size: 1.5rem;
+  }
+}
