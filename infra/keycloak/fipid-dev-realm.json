@@ -1,6 +1,9 @@
 {
   "id": "5a6585a2-5076-47f4-8c54-3a8453e1a8c7",
   "realm": "fipid-dev",
+  "displayName": "FipID",
+  "displayNameHtml": "<div class=\"kc-logo-text\"><span>FipID</span></div>",
+  "loginTheme": "fipid",
   "notBefore": 0,
   "defaultSignatureAlgorithm": "RS256",
   "revokeRefreshToken": false,
@@ -2198,7 +2201,12 @@
       }
     ]
   },
-  "internationalizationEnabled": false,
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "pt-BR",
+    "en"
+  ],
+  "defaultLocale": "pt-BR",
   "authenticationFlows": [
     {
       "id": "a9282752-e32e-4e19-9641-86dfda46c0f3",

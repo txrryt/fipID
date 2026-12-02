@@ -63,7 +63,7 @@ O fipID utiliza o **Keycloak** como plataforma de gerenciamento de identidade, r
 
 - [ ] Exportar o realm para `infra/keycloak/` e importá-lo automaticamente ao subir o ambiente
 - [ ] Configurar o realm conforme os requisitos (campos do cadastro, política de senha, MFA, eventos, roles e grupos)
-- [ ] Tema em português e responsivo
+- [x] Tema em português e responsivo
 - [ ] Aplicações de exemplo integradas, para validar o SSO e a autorização por aplicação
 - [ ] Guia de integração para novos sistemas
 - [ ] Dashboard administrativo
@@ -161,6 +161,26 @@ docker compose version
 - **Erro de porta 8080 em uso:** outro programa ou container usa a porta. Pare-o ou rode `docker ps` para identificar.
 - **O admin não entra:** o login do admin é em `http://localhost:8080/admin`, e não em `/realms/fipid-dev/...`. Confira também a senha usada na primeira inicialização.
 - **Precisa recomeçar do zero (ambiente de dev):** `docker compose down -v` e depois `docker compose up -d`.
+
+## Tema de login (FipID)
+
+A tela de login usa o tema `fipid` (`infra/keycloak/themes/fipid/login`), que herda do `keycloak.v2` e muda só CSS, imagens e textos. Nenhum `.ftl` é sobrescrito, então atualizar o Keycloak não quebra as telas. Cores, fontes e regras de uso ficam em `docs/identidade-visual.md` no repositório `fipid-front`.
+
+- `resources/css/fipid.css`: todo o visual (cores, fontes, cartão, fundo com o símbolo da logo).
+- `resources/fonts/`: Archivo e Atkinson Hyperlegible Next em `.woff2`, com a licença OFL. Nada vem do Google Fonts nem de CDN.
+- `resources/img/`: logo, símbolo e favicon.
+- `messages/messages_pt_BR.properties`: só os textos que trocamos; o resto vem do Keycloak.
+
+**Editar em dev:** o `docker-compose.yml` monta `infra/keycloak/themes` no container, e o `start-dev` não guarda cache de tema. Salve o arquivo e recarregue a página.
+
+**Conferir:** `bash infra/keycloak/verificar-tema.sh [pasta]` sobe um stack descartável (`-p fipid-kc-teste`), confere que o login usa o `fipid.css` e está em `pt-BR`, tira screenshots em 1280 e 360 px e apaga o stack no final (`MANTER=1` para deixá-lo de pé). Precisa das portas 8080 e 8025 livres e do Node (usa `npx playwright`).
+
+**Produção (Dokploy):** a imagem sai de `infra/keycloak/Dockerfile`, que embute o tema e roda `kc.sh build` (Postgres e health ligados).
+
+- Build Type: **Dockerfile**, contexto `infra/keycloak`, Dockerfile `Dockerfile`.
+- Comando: o padrão da imagem, `start --optimized`. **Sem** `--import-realm`: em produção o realm `fipid` já existe e é configurado pelo console.
+- Variáveis: as de banco (`KC_DB_URL`, `KC_DB_USERNAME`, `KC_DB_PASSWORD`), `KC_HOSTNAME=https://authfipid-unifip.fireuau.online`, e, atrás do proxy do Dokploy (que termina o HTTPS), `KC_PROXY_HEADERS=xforwarded` e `KC_HTTP_ENABLED=true`.
+- No realm `fipid`, escolha o tema em Realm settings → Themes → Login theme = `fipid`, e ligue a internacionalização com `pt-BR` padrão (Realm settings → Localization).
 
 ## Como contribuir
 
