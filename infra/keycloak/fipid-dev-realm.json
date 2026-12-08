@@ -725,6 +725,50 @@
           },
           "realmRoles": [],
           "clientRoles": {}
+        },
+        {
+          "name": "SI",
+          "path": "/setores/SI",
+          "subGroups": [
+            {
+              "name": "Aluno",
+              "path": "/setores/SI/Aluno",
+              "subGroups": [],
+              "attributes": {
+                "fipid.tipo": [
+                  "cargo"
+                ],
+                "fipid.posicao": [
+                  "0"
+                ],
+                "fipid.ativo": [
+                  "true"
+                ]
+              },
+              "realmRoles": [],
+              "clientRoles": {
+                "avaliacao": [
+                  "responder"
+                ]
+              }
+            }
+          ],
+          "attributes": {
+            "fipid.tipo": [
+              "setor"
+            ],
+            "fipid.nome": [
+              "Sistemas de Informação"
+            ],
+            "fipid.sigla": [
+              "SI"
+            ],
+            "fipid.ativo": [
+              "true"
+            ]
+          },
+          "realmRoles": [],
+          "clientRoles": {}
         }
       ],
       "attributes": {},
@@ -1281,7 +1325,35 @@
         "basic",
         "email"
       ],
-      "optionalClientScopes": []
+      "optionalClientScopes": [],
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "groups",
+            "full.path": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience-avaliacao",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "avaliacao",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
     }
   ],
   "clientScopes": [
